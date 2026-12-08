@@ -17,8 +17,8 @@ untouched. Every ID from `117` up is this fork's own:
 
 | IDs | Shapes |
 |---|---|
-| 94-102 | Slope A/B/C start/middle/end pieces |
-| 103-111 | The same slopes, self-emissive |
+| 94-102 | Slope A start/end, Slope B start/middle/end, Slope C 1-4 |
+| 103-111 | The same nine slopes, self-emissive |
 | 112 | Roof Tile, self-emissive |
 | 113 | Square, self-emissive |
 | 114 | Slab, self-emissive |
@@ -43,11 +43,13 @@ shapes use the existing `LIGHT` blockstate at level 15; GTNH's separate
 `shapeSE` block is not used.
 
 The sawbench has eleven pages: Roofing, Slopes, Rounded, Classical, Window,
-Arches, Railings, Glow, Glow 2, Siding and Other. **Other** holds Cladding
-Sheet, Slab, the three stairs, Angled Roof Ridge, Double Roof Tile, Wall, Fence,
-Corner Pillar, Cladding Corner Pillar, the GregTech plaque and the Walrus. The
-icon atlas is split at ID 110, following GTNH: IDs 0-109 use
-`shapemenu_items.png`, IDs 110+ use `shapemenu_items_1.png`.
+Arches, Railings, Glow, Glow 2, Siding and Other. **Slopes** holds the nine
+slopes and the nine corner wedges; **Glow 2** holds the glowing wedges.
+**Other** holds Cladding Sheet, Slab, the three stairs, Angled Roof Ridge,
+Double Roof Tile, Wall, Fence, Corner Pillar, Cladding Corner Pillar, the
+GregTech plaque and the Walrus. The icon atlas is split at ID 110, following
+GTNH: IDs 0-109 use `shapemenu_items.png`, IDs 110+ use
+`shapemenu_items_1.png`.
 
 ### Wall
 
@@ -66,8 +68,8 @@ The fence follows vanilla behaviour: a 4×16×4 post with two thin rails
 towards every side that connects to another fence or to a full cube. It uses
 the same connection rules as the wall (including `disabledConnections`), has
 no rotation and no cladding. Collision is 1.5 blocks high, as in vanilla, so
-the fence cannot be jumped over from flat ground; the selection box stays the
-post. Three material blocks make four fences.
+the fence cannot be jumped over from flat ground; the selection box stays one
+block tall. Three material blocks make four fences.
 
 ### Corner Pillar
 
@@ -98,22 +100,57 @@ Double Siding is a full block split vertically down the middle: one half is
 the base material, the other takes the cladding material. Without cladding the
 whole block reads as the base material.
 
+### Paintbrush
+
+The Architect's Paintbrush turns a shape's texture a quarter turn on right
+click, and mirrors it on shift-right click. It changes only the texture: the
+hammer turns the shape itself, and the chisel toggles connections or strips
+cladding. The orientation is stored per block, saved with the tile and sent to
+clients; a piece placed against one it joins inherits it, so a run keeps its
+grain.
+
 ## Compatibility
 
-- Minecraft 1.12.2, Forge 14.23.4.2747.
+- Minecraft 1.12.2, Forge 14.23.4.2747 (the build target; the 14.23.5 line
+  works too), Java 8, Cleanroom 0.7.x.
+- No required dependencies: drop the jar into `mods/`. Pulsar, Demonica, The One
+  Probe and shader packs are optional.
 - Existing shape IDs `0-93` and existing worlds/structures are unchanged.
 - A shape made with the new IDs in a world loaded by an older build will fall
   back to `ROOF_TILE` (the mod's unknown-ID fallback), not crash.
 - The sawbench stores its selected page and slot by index, and the page list has
   grown; a save made with more pages than the build reading it has may name a
   page that build does not know.
-- The shader work -- material ids for Demonica, per-face ids for window glazing
-  and the two config switches -- is described in [docs/shaders.md](docs/shaders.md).
+
+## Rendering and behaviour
+
+- A shape needs the tool its material needs, and a material with a second,
+  emissive layer draws it over the base. The switch is `Overlay layer` in
+  `config/architecturecraft.cfg`.
+- The One Probe is supported when installed: a shape shows its name and
+  material, the cladding, the light it emits, the connections of a wall or
+  fence, and, while sneaking, the paintbrush turn.
+- A shader pack can see what a shape is made of when Demonica is installed: the
+  material's block id, and the glazing's own id on window shapes, so the pack's
+  light, glass and material rules apply to shape faces. The `Shader material
+  ids` switch turns it off; details in [docs/shaders.md](docs/shaders.md).
 - [Pulsar](https://github.com/Sumire-Labs/Pulsar) RGB light: shape faces take its
   per-position light like the blocks around them, a shape emits its material's
   colour at its own light level, stained-glass shapes filter light like the
   glass, and a held or dropped shape lights at its level. Optional and
   dependency-free; described in [docs/pulsar.md](docs/pulsar.md).
+
+## Known limitations
+
+- Tools that copy a block state instead of the tile entity -- the released 1.12
+  Better Builder's Wands and Building Gadgets -- put down a default Roof Tile
+  of oak planks, whatever was copied. The shape, both materials and the
+  orientation live in `TileShape`, so they cannot be reproduced from the state
+  alone. WorldEdit copies tile entities and duplicates shapes correctly.
+- Distant Horizons renders distant shapes as solid stone: it bakes one sprite
+  per block state, and the material is tile-entity data.
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 ## Build
 

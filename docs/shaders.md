@@ -71,7 +71,7 @@ the same rule as translucent, so only opaque materials are cached per block.
 | How does the geometry about to be written claim that id? | Nothing in Iris does this for third-party geometry. Demonica adds it: a context attached to the buffer. |
 
 Only the third is missing from a general Iris port, and it is the whole reason
-this feature is Demonica-only in 0.5.
+this feature targets Demonica.
 
 The context also carries the shape's light level, which a pack reads as block
 emission. That is not redundant with the id: a glowing shape whose material is
