@@ -60,6 +60,8 @@ public class RenderTargetWorld extends RenderTargetBase {
     protected float cmr = 1, cmg = 1, cmb = 1;
     protected boolean ao;
     protected boolean axisAlignedNormal;
+    /** Flat slab/panelling faces sample the cell in front of the face. */
+    private boolean directionalFaceLighting;
     protected boolean renderingOccurred;
     protected final boolean inPreview;
     protected final boolean shaderPackInUse;
@@ -104,6 +106,10 @@ public class RenderTargetWorld extends RenderTargetBase {
 
     public void setNeighbourGeometry(NeighbourGeometry geometry) {
         this.neighbourGeometry = geometry;
+    }
+
+    public void setDirectionalFaceLighting(boolean directionalFaceLighting) {
+        this.directionalFaceLighting = directionalFaceLighting;
     }
 
     /** One buffered face: which way it faces plus its fully lit vertices. */
@@ -250,6 +256,24 @@ public class RenderTargetWorld extends RenderTargetBase {
         double maxY = Math.min(v.y + 1.0, vy + 1.0);
         double minZ = Math.max(v.z - 1.0, vz - 1.0);
         double maxZ = Math.min(v.z + 1.0, vz + 1.0);
+        int blockX = this.blockPos.getX(), blockY = this.blockPos.getY(), blockZ = this.blockPos.getZ();
+
+        // Slab and panelling faces lie inside the block cell (a slab top at
+        // y + 0.5, a panel face 3/16 in from the wall). Like vanilla, sample
+        // the neighbour cell in front of the face, not the shape's own cell,
+        // so a layer of them does not absorb its own light. Restricted to
+        // axis-aligned faces of those flat shapes; sloped and curved faces
+        // keep the general vertex sampling.
+        if (this.directionalFaceLighting && this.axisAlignedNormal) {
+            switch (this.face) {
+                case EAST:  minX = blockX + 1.0; maxX = blockX + 1.5; break;
+                case WEST:  minX = blockX - 0.5; maxX = blockX;       break;
+                case UP:    minY = blockY + 1.0; maxY = blockY + 1.5; break;
+                case DOWN:  minY = blockY - 0.5; maxY = blockY;       break;
+                case SOUTH: minZ = blockZ + 1.0; maxZ = blockZ + 1.5; break;
+                case NORTH: minZ = blockZ - 0.5; maxZ = blockZ;       break;
+            }
+        }
         double volInv = 1.0 / ((maxX - minX) * (maxY - minY) * (maxZ - minZ));
 
         // Each axis contributes at most three candidates, and only the ones
@@ -263,7 +287,6 @@ public class RenderTargetWorld extends RenderTargetBase {
         int ny = axisCells(v.y, minY, maxY, ys, wy);
         int nz = axisCells(v.z, minZ, maxZ, zs, wz);
         BlockPos.MutableBlockPos pos = scratch.pos;
-        int blockX = this.blockPos.getX(), blockY = this.blockPos.getY(), blockZ = this.blockPos.getZ();
 
         for (int ix = 0; ix < nx; ix++) {
             int X = xs[ix];
@@ -366,7 +389,9 @@ public class RenderTargetWorld extends RenderTargetBase {
     protected void brLightVertex(Vector3 p) {
         Vector3 n = this.normal;
         BlockPos pos;
-        if (this.axisAlignedNormal)
+        if (this.directionalFaceLighting && this.axisAlignedNormal)
+            pos = this.blockPos.offset(this.face);
+        else if (this.axisAlignedNormal)
             pos = new BlockPos(
                     (int) floor(p.x + 0.01 * n.x),
                     (int) floor(p.y + 0.01 * n.y),

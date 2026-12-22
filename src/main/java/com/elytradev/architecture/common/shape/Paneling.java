@@ -44,7 +44,7 @@ import net.minecraft.util.math.BlockPos;
 public class Paneling extends ShapeKind.Model {
 
     public Paneling() {
-        super("paneling", null);
+        super("paneling", null, true);
     }
 
     @Override

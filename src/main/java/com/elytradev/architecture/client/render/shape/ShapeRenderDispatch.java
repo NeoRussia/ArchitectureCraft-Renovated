@@ -158,6 +158,9 @@ public class ShapeRenderDispatch implements ICustomRenderer {
         if (baseOverride != null)
             renderSecondary = false;
         if (te.getShape() != null && (renderBase || renderSecondary)) {
+            if (target instanceof RenderTargetWorld)
+                ((RenderTargetWorld) target).setDirectionalFaceLighting(
+                        te.getShape().kind.usesDirectionalFaceLighting());
             IBlockState base = te.getBaseBlockState();
             if (base != null) {
                 TextureAtlasSprite baseSprite = baseOverride != null

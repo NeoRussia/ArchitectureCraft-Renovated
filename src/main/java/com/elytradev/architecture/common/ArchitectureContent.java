@@ -195,6 +195,14 @@ public class ArchitectureContent {
                 'I', "ingotIron",
                 's', "stickWood",
                 'd', "dyeOrange");
+        this.registerShapedRecipe(registry, this.itemPaintbrush,
+                "wn ",
+                "ds ",
+                "ds ",
+                'w', "woolWhite",
+                'n', "string",
+                'd', "dyeOrange",
+                's', "stickWood");
     }
 
     private void registerShapedRecipe(IForgeRegistry<IRecipe> registry, Block out, Object... input) {

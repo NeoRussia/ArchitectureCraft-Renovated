@@ -251,6 +251,15 @@ public abstract class ShapeKind {
         return 15;
     }
 
+    /**
+     * True for flat, axis-aligned shapes (slabs, panelling) whose faces sit
+     * inside the block cell. Their faces sample the neighbour cell in front of
+     * the face like vanilla slabs, instead of blending the shape's own cell.
+     */
+    public boolean usesDirectionalFaceLighting() {
+        return false;
+    }
+
     //------------------------------------------------------------------------------
 
     public boolean isValidSecondaryMaterial(IBlockState state) {
@@ -476,10 +485,21 @@ public abstract class ShapeKind {
 
         protected String modelName;
         private IArchitectureModel model;
+        private final boolean directionalFaceLighting;
 
         public Model(String name, Object[] profiles) {
+            this(name, profiles, false);
+        }
+
+        public Model(String name, Object[] profiles, boolean directionalFaceLighting) {
             this.modelName = "shape/" + name + ".objson";
             this.profiles = profiles;
+            this.directionalFaceLighting = directionalFaceLighting;
+        }
+
+        @Override
+        public boolean usesDirectionalFaceLighting() {
+            return this.directionalFaceLighting;
         }
 
         @Override

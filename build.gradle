@@ -261,3 +261,4 @@ def parseConfig(File config) {
         return (new ConfigSlurper().parse(prop))
     }
 }
+

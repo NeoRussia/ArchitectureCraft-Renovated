@@ -150,7 +150,7 @@ public enum EnumShape {
 
     BANISTER_PLAIN_INNER_CORNER(88, "architecturecraft.shape.banister_plain_inner_corner", ShapeKind.Model("balustrade_stair_plain_inner_corner"), UNILATERAL, 1, 6, 0x0),
 
-    SLAB(90, "architecturecraft.shape.slab", ShapeKind.Model("slab"), QUADRILATERAL, 1, 2, 0x0f),
+    SLAB(90, "architecturecraft.shape.slab", new ShapeKind.Model("slab", null, true), QUADRILATERAL, 1, 2, 0x0f),
     STAIRS(91, "architecturecraft.shape.stairs", ShapeKind.Model("stairs", Profile.Generic.lrStraight), BILATERAL, 3, 4, 0xcf),
     STAIRS_OUTER_CORNER(92, "architecturecraft.shape.stairs_outer_corner", ShapeKind.Model("stairs_outer_corner", Profile.Generic.lrCorner), UNILATERAL, 2, 3, 0x4f),
     STAIRS_INNER_CORNER(93, "architecturecraft.shape.stairs_inner_corner", ShapeKind.Model("stairs_inner_corner", Profile.Generic.rlCorner), UNILATERAL, 1, 1, 0xdf),
@@ -178,7 +178,7 @@ public enum EnumShape {
 
     ROOF_TILE_SE(112, "architecturecraft.shape.roof_tile_se", ShapeKind.Roof, BILATERAL, 1, 2, 0xcf, GLOW),
     SQUARE_SE(113, "architecturecraft.shape.square_se", ShapeKind.Model("square"), QUADRILATERAL, 1, 1, 0xff, GLOW),
-    SLAB_SE(114, "architecturecraft.shape.slab_se", ShapeKind.Model("slab"), QUADRILATERAL, 1, 2, 0x0f, GLOW),
+    SLAB_SE(114, "architecturecraft.shape.slab_se", new ShapeKind.Model("slab", null, true), QUADRILATERAL, 1, 2, 0x0f, GLOW),
     ANGLED_ROOF_RIDGE(115, "architecturecraft.shape.angled_roof_ridge", ShapeKind.Model("angled_roof_ridge"), BILATERAL, 1, 4, 0x0f),
     DOUBLE_ROOF_TILE(116, "architecturecraft.shape.double_roof_tile", new DoubleRoofTile(), BILATERAL, 1, 1, 0xff),
 
