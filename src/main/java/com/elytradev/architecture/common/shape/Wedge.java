@@ -127,4 +127,10 @@ public class Wedge extends ShapeKind.Model {
         this.addCollisionBoxesToList(te, world, pos, state, entity, t, list);
         return Utils.unionOfBoxes(list);
     }
+
+    @Override
+    public void getSelectionBoxes(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
+                                  Entity entity, Trans3 t, List<AxisAlignedBB> list) {
+        this.addCollisionBoxesToList(te, world, pos, state, entity, t, list);
+    }
 }

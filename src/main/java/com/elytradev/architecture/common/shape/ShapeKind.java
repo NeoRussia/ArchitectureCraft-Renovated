@@ -290,6 +290,18 @@ public abstract class ShapeKind {
         return Utils.unionOfBoxes(list);
     }
 
+    /**
+     * Boxes used for block picking (and the selection ray trace). Defaults to
+     * the single bounds box; shapes made of slices, such as straight slopes
+     * and upright sidings, override this so clicks follow the actual surface.
+     */
+    public void getSelectionBoxes(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
+                                  Entity entity, Trans3 t, List<AxisAlignedBB> list) {
+        AxisAlignedBB box = this.getBounds(te, world, pos, state, entity, t);
+        if (box != null && box != Block.NULL_AABB)
+            list.add(box);
+    }
+
     public void addCollisionBoxesToList(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
                                         Entity entity, Trans3 t, List list) {
         int mask = te.getShape().occlusionMask;
@@ -375,12 +387,26 @@ public abstract class ShapeKind {
         @Override
         public void addCollisionBoxesToList(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
                                             Entity entity, Trans3 t, List list) {
-            double[] profile = slopeProfile(te.getShape().getRoofBase());
-            if (profile == null) {
-                // Corners, ridges and valleys are not a single incline.
+            if (!this.addSlopeBoxes(te, t, list))
                 super.addCollisionBoxesToList(te, world, pos, state, entity, t, list);
-                return;
-            }
+        }
+
+        @Override
+        public void getSelectionBoxes(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
+                                      Entity entity, Trans3 t, List<AxisAlignedBB> list) {
+            if (!this.addSlopeBoxes(te, t, list))
+                super.getSelectionBoxes(te, world, pos, state, entity, t, list);
+        }
+
+        /**
+         * Boxes for a straight slope, also used for picking and by upright
+         * sidings (their roof base supplies the profile and the placement
+         * transform rotates the slices).
+         */
+        private boolean addSlopeBoxes(TileShape te, Trans3 t, List list) {
+            double[] profile = slopeProfile(te.getShape().getRoofBase());
+            if (profile == null)
+                return false;
             for (int i = 0; i < SLOPE_COLLISION_STEPS; i++) {
                 double z0 = -0.5 + (double) i / SLOPE_COLLISION_STEPS;
                 double z1 = -0.5 + (double) (i + 1) / SLOPE_COLLISION_STEPS;
@@ -390,6 +416,7 @@ public abstract class ShapeKind {
                 double h = profile[1] + (profile[0] - profile[1]) * (z1 + 0.5);
                 this.addBox(new Vector3(-0.5, -0.5, z0), new Vector3(0.5, h - 0.5, z1), t, list);
             }
+            return true;
         }
 
         /**
@@ -517,6 +544,16 @@ public abstract class ShapeKind {
         public AxisAlignedBB getBounds(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
                                        Entity entity, Trans3 t) {
             return t.t(this.getModel().getBounds());
+        }
+
+        @Override
+        public void getSelectionBoxes(TileShape te, IBlockAccess world, BlockPos pos, IBlockState state,
+                                      Entity entity, Trans3 t, List<AxisAlignedBB> list) {
+            if (te.getShape().occlusionMask == 0) {
+                this.getModel().addBoxesToList(t, list);
+                return;
+            }
+            super.getSelectionBoxes(te, world, pos, state, entity, t, list);
         }
 
         @Override

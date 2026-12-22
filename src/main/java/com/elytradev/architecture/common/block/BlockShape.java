@@ -275,10 +275,35 @@ public class BlockShape extends BlockArchitecture<TileShape> {
 
     @Override
     public RayTraceResult collisionRayTrace(IBlockState state, World world, BlockPos pos, Vec3d start, Vec3d end) {
-        // Picking follows vanilla: BlockArchitecture asks getCollisionBoundingBox
-        // for the single selection box. Testing the collision list here (the old
-        // body) is what made fences pick at 1.5 instead of at the model.
-        return super.collisionRayTrace(state, world, pos, start, end);
+        this.boxHit = null;
+        TileShape te = TileShape.get(world, pos);
+        if (te == null || te.getShape() == null)
+            return super.collisionRayTrace(state, world, pos, start, end);
+        List<AxisAlignedBB> boxes = new ArrayList<AxisAlignedBB>();
+        Trans3 t = te.localToGlobalTransformation(Vector3.blockCenter);
+        te.getShape().kind.getSelectionBoxes(te, world, pos, state, null, t, boxes);
+        RayTraceResult best = null;
+        AxisAlignedBB bestBox = null;
+        double bestDist = Double.MAX_VALUE;
+        for (AxisAlignedBB box : boxes) {
+            if (box == null || box == Block.NULL_AABB)
+                continue;
+            AxisAlignedBB clipped = box.intersect(new AxisAlignedBB(0, 0, 0, 1, 1, 1));
+            if (clipped.maxX <= clipped.minX || clipped.maxY <= clipped.minY || clipped.maxZ <= clipped.minZ)
+                continue;
+            RayTraceResult hit = this.rayTrace(pos, start, end, clipped);
+            if (hit != null) {
+                double dist = hit.hitVec.squareDistanceTo(start);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = hit;
+                    bestBox = clipped;
+                }
+            }
+        }
+        if (best != null)
+            this.boxHit = bestBox;
+        return best;
     }
 
     @Override
