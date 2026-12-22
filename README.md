@@ -107,7 +107,7 @@ click, and mirrors it on shift-right click. It changes only the texture: the
 hammer turns the shape itself, and the chisel toggles connections or strips
 cladding. The orientation is stored per block, saved with the tile and sent to
 clients; a piece placed against one it joins inherits it, so a run keeps its
-grain.
+grain. It is crafted from white wool, string, two orange dye and two sticks.
 
 ## Compatibility
 
@@ -139,9 +139,20 @@ grain.
   colour at its own light level, stained-glass shapes filter light like the
   glass, and a held or dropped shape lights at its level. Optional and
   dependency-free; described in [docs/pulsar.md](docs/pulsar.md).
+- Slab and panelling faces take their light from the block in front of the
+  face, as vanilla slabs do; a layer of them no longer darkens toward the
+  middle. Slopes and curved shapes keep the general shape light sampling, and
+  partial shapes keep their existing light opacity.
+- Picking follows sliced shapes: straight slopes and upright sidings use
+  stepped slices, as do wedges and sliced models such as the round inner
+  corner, the ramp and panelling. Corners, ridges, valleys and unsliced models
+  use their bounding box.
 
 ## Known limitations
 
+- The selection outline is still a single bounding box. Clicks on slopes and
+  sliced models follow the finer pick boxes, but the wireframe keeps the union
+  box.
 - Tools that copy a block state instead of the tile entity -- the released 1.12
   Better Builder's Wands and Building Gadgets -- put down a default Roof Tile
   of oak planks, whatever was copied. The shape, both materials and the

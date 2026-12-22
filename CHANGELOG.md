@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.108-0.9.2
+
+- The Architect's Paintbrush now has a crafting recipe: white wool, string, two
+  orange dye and two sticks. It is registered after the hammer as recipe
+  `paintbrush5`.
+- Slab and panelling faces sample the neighbour cell in front of the face, like
+  vanilla slabs, so a layer of slabs or panelling no longer darkens toward the
+  middle. Slopes and curved shapes keep the existing light sampling; partial
+  shapes still use light opacity 4.
+- Shapes with sliced geometry are picked by their actual boxes: straight slopes
+  and upright sidings use their eight collision slices, wedges use their four,
+  and model shapes with `occlusionMask == 0` use their model boxes (round inner
+  corners, the ramp, panelling, banisters/balustrades and other sliced models).
+  The nearest hit is chosen; corners, ridges, valleys and unsliced models keep
+  the bounds box. The selection outline is still the single union box.
+
 ## 3.108-0.9.1
 
 - Shape side faces keep the vanilla face shade under a shader pack. The pack got
